@@ -1,0 +1,140 @@
+
+<h2 class="sr-only">다래 제품 구매 패턴 분석 대시보드</h2>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px;">
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+    <div style="font-size: 13px; color: var(--color-text-secondary);">전체 주문</div>
+    <div style="font-size: 24px; font-weight: 500;">40건</div>
+  </div>
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+    <div style="font-size: 13px; color: var(--color-text-secondary);">다래 포함 주문</div>
+    <div style="font-size: 24px; font-weight: 500;">31건</div>
+  </div>
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+    <div style="font-size: 13px; color: var(--color-text-secondary);">다래 2종+ 구매</div>
+    <div style="font-size: 24px; font-weight: 500;">5건</div>
+  </div>
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+    <div style="font-size: 13px; color: var(--color-text-secondary);">주문당 평균 상품</div>
+    <div style="font-size: 24px; font-weight: 500;">2.2개</div>
+  </div>
+</div>
+
+<div style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary);">날짜별 다래 제품 주문 추이</div>
+<div style="position: relative; width: 100%; height: 260px; margin-bottom: 32px;">
+  <canvas id="dateChart" role="img" aria-label="날짜별 다래 제품 주문 수 차트">날짜별 주문 수 데이터</canvas>
+</div>
+
+<div style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary);">다래 제품 조합별 주문 비율</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: var(--color-text-secondary);">
+  <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #378ADD;"></span>선앰플만 65%</span>
+  <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1D9E75;"></span>앰플만 19%</span>
+  <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #D85A30;"></span>앰플+선앰플 13%</span>
+  <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #D4537E;"></span>3종 모두 3%</span>
+</div>
+<div style="position: relative; width: 100%; height: 240px; margin-bottom: 32px;">
+  <canvas id="comboChart" role="img" aria-label="다래 제품 조합별 주문 비율">제품 조합별 비율</canvas>
+</div>
+
+<div style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary);">같이 구매한 제품 카테고리 (다래 포함 주문 기준)</div>
+<div style="position: relative; width: 100%; height: 240px; margin-bottom: 32px;">
+  <canvas id="coCatChart" role="img" aria-label="다래와 같이 구매한 제품 카테고리별 분포">카테고리별 동반 구매 수</canvas>
+</div>
+
+<div style="font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary);">요일별 주문 분포</div>
+<div style="position: relative; width: 100%; height: 220px; margin-bottom: 16px;">
+  <canvas id="dayChart" role="img" aria-label="요일별 주문 수">요일별 주문 분포</canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+const tickColor = isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)';
+
+new Chart(document.getElementById('dateChart'), {
+  type: 'bar',
+  data: {
+    labels: ['3/24','3/25','3/28','3/29','3/30','3/31','4/1','4/2','4/3','4/4','4/5','4/6','4/7','4/8','4/9','4/10'],
+    datasets: [{
+      label: '선앰플',
+      data: [1,1,1,1,0,1,0,1,3,2,3,1,2,2,5,1],
+      backgroundColor: '#378ADD'
+    },{
+      label: '앰플',
+      data: [0,2,0,1,1,0,2,0,2,0,1,0,1,0,1,0],
+      backgroundColor: '#1D9E75'
+    },{
+      label: '팩클렌저',
+      data: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+      backgroundColor: '#D85A30'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { font: { size: 12 }, color: tickColor, boxWidth: 10 } } },
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } },
+      y: { stacked: true, grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 1 }, beginAtZero: true }
+    }
+  }
+});
+
+new Chart(document.getElementById('comboChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['선앰플만','앰플만','앰플+선앰플','3종 모두'],
+    datasets: [{
+      data: [20,6,4,1],
+      backgroundColor: ['#378ADD','#1D9E75','#D85A30','#D4537E'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    cutout: '55%'
+  }
+});
+
+new Chart(document.getElementById('coCatChart'), {
+  type: 'bar',
+  data: {
+    labels: ['퍼퓸바','설거지바','악세사리','핸드크림','바디바','린스/트리트먼트','샴푸바','타블렛','세안바'],
+    datasets: [{
+      data: [4,3,2,2,2,2,2,2,2],
+      backgroundColor: '#7F77DD',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 1 }, beginAtZero: true },
+      y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 12 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('dayChart'), {
+  type: 'bar',
+  data: {
+    labels: ['월','화','수','목','금','토','일'],
+    datasets: [{
+      data: [2,5,10,6,5,4,8],
+      backgroundColor: '#5DCAA5',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 12 } } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 2 }, beginAtZero: true }
+    }
+  }
+});
+</script>
